@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080d10">
+  <title>DEAD ZONE: NIGHTFALL</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="gameContainer">
+    <div id="loadingScreen" class="screen loading-screen">
+      <div class="loading-mark">DZ</div>
+      <h1>DEAD ZONE</h1>
+      <p>NIGHTFALL</p>
+      <div class="loading-track"><span></span></div>
+      <small>PREPARING THE QUARANTINE ZONE</small>
+    </div>
+
+    <div id="hud" aria-live="polite">
+      <div id="topBar">
+        <div class="hud-box health-box">
+          <div class="hud-label"><span>HEALTH</span><b id="healthText">100</b></div>
+          <div class="bar"><div id="healthFill"></div></div>
+        </div>
+        <div class="hud-box stamina-box">
+          <div class="hud-label"><span>STAMINA</span><b id="staminaText">100</b></div>
+          <div class="bar"><div id="staminaFill"></div></div>
+        </div>
+        <div id="hungerBox" class="hud-box need-box hidden">
+          <div class="hud-label"><span>HUNGER</span><b id="hungerText">100</b></div>
+          <div class="bar"><div id="hungerFill"></div></div>
+        </div>
+        <div id="thirstBox" class="hud-box need-box hidden">
+          <div class="hud-label"><span>THIRST</span><b id="thirstText">100</b></div>
+          <div class="bar"><div id="thirstFill"></div></div>
+        </div>
+        <div class="hud-box wave-box">
+          <span class="hud-label" id="counterLabel">WAVE</span>
+          <strong id="waveText">1</strong>
+        </div>
+        <div class="hud-box kills-box">
+          <span class="hud-label">ELIMINATIONS</span>
+          <strong id="killsText">0</strong>
+        </div>
+        <div id="moneyPanel" class="hud-box money-box">
+          <span class="hud-label">CASH</span>
+          <strong id="moneyText">$180</strong>
+        </div>
+      </div>
+
+      <div id="objective">SURVIVE THE NIGHT</div>
+      <div id="timeOfDay" class="hidden">DAY // 12:00</div>
+      <div id="bossHud" class="boss-hud hidden">
+        <div class="boss-topline"><strong id="bossName">ALPHA BRUTE</strong><span id="bossHealthText">0 / 0</span></div>
+        <div class="boss-track"><div id="bossHealthFill"></div></div>
+      </div>
+      <div id="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div id="hitMarker">×</div>
+      <div id="damageVignette"></div>
+      <div id="lightningFlash"></div>
+      <div id="message"></div>
+      <div id="interactionPrompt"></div>
+
+      <div id="weaponHUD">
+        <div class="weapon-topline"><span id="weaponName">PISTOL</span><span id="weaponMode">SEMI</span></div>
+        <div id="ammo"><span id="currentAmmo">12</span><small>/</small><span id="reserveAmmo">48</span></div>
+        <div id="reloadStatus"><span id="reloadStatusText">RELOADING</span><div><i id="reloadStatusFill"></i></div></div>
+      </div>
+
+      <div id="desktopControls">
+        <span><b>W A S D</b> MOVE</span>
+        <span><b>MOUSE</b> LOOK</span>
+        <span><b>SHIFT</b> SPRINT</span>
+        <span><b>SPACE</b> JUMP</span>
+        <span><b>R</b> RELOAD</span>
+        <span><b>F</b> FLASHLIGHT</span>
+        <span><b>1–7</b> OWNED WEAPON</span>
+        <span><b>B</b> OPEN ARMORY (WAVE MODE)</span>
+        <span><b>E</b> USE / PICK UP</span>
+        <span><b>I</b> INVENTORY (SURVIVAL)</span>
+        <span><b>V</b> INSPECT WEAPON</span>
+        <span><b>CLICK</b> FIRE</span>
+      </div>
+
+      <div id="mobileControls">
+        <div id="joystickArea">
+          <div id="joystickBase"><div id="joystickKnob"></div></div>
+        </div>
+        <div id="lookArea"></div>
+        <div id="actionButtons">
+          <button id="jumpBtn" class="control-btn">JUMP</button>
+          <button id="sprintBtn" class="control-btn">RUN</button>
+          <button id="reloadBtn" class="control-btn">RELOAD</button>
+          <button id="flashlightBtn" class="control-btn">LIGHT</button>
+          <button id="shootBtn" class="control-btn shoot-btn">FIRE</button>
+          <button id="switchWeaponBtn" class="control-btn switch-btn">SWITCH</button>
+          <button id="useBtn" class="control-btn">USE</button>
+          <button id="inspectBtn" class="control-btn">INSPECT</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="pauseBtn" aria-label="Pause">Ⅱ</button>
+    <button id="shopBtn" class="shop-open-btn hidden" type="button">ARMORY // SHOP</button>
+    <button id="inventoryBtn" class="shop-open-btn inventory-open-btn hidden" type="button">FIELD PACK // INVENTORY</button>
+
+    <section id="inventoryScreen" class="screen shop-screen hidden">
+      <div class="shop-panel survival-panel">
+        <div class="menu-eyebrow">SURVIVAL MODE // FIELD PACK</div>
+        <div class="shop-heading"><h1>INVENTORY</h1><strong id="backpackCapacityText">12 / 12</strong></div>
+        <p class="shop-note" id="backpackNameText">STARTER PACK // LIMITED STORAGE</p>
+        <div id="inventoryItems" class="inventory-grid"></div>
+        <div class="survival-use-row">
+          <button class="survival-action" data-use="food" type="button">EAT FOOD</button>
+          <button class="survival-action" data-use="water" type="button">DRINK WATER</button>
+          <button class="survival-action" data-use="bandage" type="button">USE BANDAGE</button>
+          <button class="survival-action" data-use="medkit" type="button">USE MEDKIT</button>
+        </div>
+        <h2 class="survival-section-title">CRAFTING</h2>
+        <div id="craftingItems" class="shop-grid"></div>
+        <h2 class="survival-section-title">WEAPON ATTACHMENTS</h2>
+        <div id="attachmentItems" class="shop-grid"></div>
+        <div id="inventoryNotice" class="inventory-notice">Search buildings for supplies and materials.</div>
+        <button id="closeInventoryBtn" class="secondary-btn" type="button">CLOSE FIELD PACK</button>
+      </div>
+    </section>
+
+    <section id="shopScreen" class="screen shop-screen hidden">
+      <div class="shop-panel">
+        <div class="menu-eyebrow">FIELD OPERATIONS // WAVE MODE</div>
+        <div class="shop-heading"><h1>FIELD ARMORY</h1><strong id="shopMoney">$180</strong></div>
+        <p class="shop-note">Spend elimination rewards on weapons, ammunition, and medical supplies. Time is paused while the shop is open.</p>
+        <div id="shopItems" class="shop-grid"></div>
+        <button id="closeShopBtn" class="secondary-btn" type="button">RETURN TO THE FIGHT</button>
+      </div>
+    </section>
+
+    <section id="startScreen" class="screen menu-screen start-menu">
+      <div class="menu-eyebrow">QUARANTINE ZONE // SECTOR 07</div>
+      <h1>DEAD ZONE</h1>
+      <h2>NIGHTFALL</h2>
+      <p class="menu-subtitle">THE CITY WENT SILENT. YOU DIDN'T.</p>
+
+      <div class="setup-panel">
+        <div class="setup-label">SELECT GAME MODE</div>
+        <div class="choice-row mode-choices">
+          <button class="choice-card selected" data-mode="survive" aria-pressed="true">
+            <strong>SURVIVE</strong><span>Waves of infected. Each wave gets tougher.</span>
+          </button>
+          <button class="choice-card" data-mode="survival" aria-pressed="false">
+            <strong>SURVIVAL</strong><span>Explore freely, search for supplies, and stay alive.</span>
+          </button>
+        </div>
+        <div class="setup-label difficulty-label">DIFFICULTY</div>
+        <div class="choice-row difficulty-choices">
+          <button class="difficulty-choice selected" data-difficulty="Easy" aria-pressed="true">EASY</button>
+          <button class="difficulty-choice" data-difficulty="Hard" aria-pressed="false">HARD</button>
+          <button class="difficulty-choice" data-difficulty="Nightmare" aria-pressed="false">NIGHTMARE</button>
+          <button class="difficulty-choice" data-difficulty="Hell" aria-pressed="false">HELL</button>
+        </div>
+        <div class="setup-label graphics-label">GRAPHICS QUALITY</div>
+        <div class="choice-row graphics-choices">
+          <button class="graphics-choice selected" data-graphics="ultra" aria-pressed="true">ULTRA</button>
+          <button class="graphics-choice" data-graphics="high" aria-pressed="false">HIGH</button>
+          <button class="graphics-choice" data-graphics="balanced" aria-pressed="false">BALANCED</button>
+        </div>
+        <p class="graphics-note">ULTRA enables cinematic bloom, sharper shadows and higher render resolution. Choose BALANCED if your phone heats up or drops frames.</p>
+      </div>
+
+      <div class="menu-actions">
+        <button id="startBtn" class="primary-btn">START GAME</button>
+        <button id="howToPlayBtn" class="secondary-btn">HOW TO PLAY</button>
+      </div>
+      <div class="menu-hint">WASD / TOUCH TO MOVE · SEARCH HOUSES · WATCH YOUR BACK</div>
+    </section>
+
+    <section id="howToPlayScreen" class="screen menu-screen help-screen hidden">
+      <div class="menu-eyebrow">FIELD MANUAL // SECTOR 07</div>
+      <h1>HOW TO PLAY</h1>
+      <p class="menu-subtitle">STAY MOVING. SAVE AMMO. KEEP YOUR DISTANCE.</p>
+      <div class="help-grid">
+        <div><b>MOVE</b><span>WASD or the left mobile joystick</span></div>
+        <div><b>LOOK</b><span>Mouse or drag the right side of the screen</span></div>
+        <div><b>SPRINT / JUMP</b><span>SHIFT / SPACE or the mobile buttons</span></div>
+        <div><b>WEAPONS</b><span>1–7 choose owned guns · SWITCH cycles your inventory</span></div>
+        <div><b>ARMORY</b><span>Press B or ARMORY in Survive mode to spend cash on guns and supplies</span></div>
+        <div><b>SUPPLIES</b><span>Press E or USE near ammo and medkits</span></div>
+        <div><b>FLASHLIGHT</b><span>Press F or LIGHT on mobile</span></div>
+        <div><b>INSPECT</b><span>Press V or INSPECT on mobile</span></div>
+        <div><b>FIELD PACK</b><span>Press I to open inventory and crafting in Survival Mode</span></div>
+      </div>
+      <p class="help-mode-note"><b>SURVIVE:</b> clear each incoming wave, earn cash, buy equipment, and face an Alpha Brute every fifth wave. <b>SURVIVAL:</b> explore a separate district, manage hunger and thirst, collect materials, craft supplies, improve your backpack, and prepare for changing weather and random events.</p>
+      <button id="backToMenuBtn" class="secondary-btn">BACK TO MENU</button>
+    </section>
+
+    <section id="pauseScreen" class="screen menu-screen hidden">
+      <div class="menu-eyebrow">FIELD OPERATIONS</div>
+      <h1>PAUSED</h1>
+      <p class="menu-subtitle">THE NIGHT IS WAITING.</p>
+      <button id="resumeBtn" class="primary-btn">RESUME</button>
+      <button id="pauseMenuBtn" class="secondary-btn">MAIN MENU</button>
+    </section>
+
+    <section id="gameOverScreen" class="screen menu-screen hidden">
+      <div class="menu-eyebrow">SIGNAL LOST // SECTOR 07</div>
+      <h1>FALLEN</h1>
+      <h2>THE NIGHTFALL CLAIMED ANOTHER</h2>
+      <div class="result-stats"><span id="finalCounterLabel">WAVE <b id="finalWave">1</b></span><span>ELIMINATIONS <b id="finalKills">0</b></span></div>
+      <button id="restartBtn" class="primary-btn">TRY AGAIN</button>
+      <button id="gameOverMenuBtn" class="secondary-btn">MAIN MENU</button>
+    </section>
+
+    <div id="errorScreen" class="screen menu-screen hidden">
+      <h1>GRAPHICS ERROR</h1>
+      <p id="errorText">Your browser could not start the 3D renderer.</p>
+    </div>
+  </main>
+
+  <audio id="bgMusic" loop preload="auto">
+    <source src="Creepy_music___sounds(48k).mp3" type="audio/mpeg">
+  </audio>
+  <audio id="pistolSound" preload="auto">
+    <source src="pistol.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="hitSound" preload="auto">
+    <source src="hit.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="reloadSound" preload="auto">
+    <source src="reloading.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="ammoSound" src="ammo.mp3" preload="auto"></audio>
+  <audio id="zombieSound" src="zombi.mp3" preload="auto"></audio>
+  <audio id="healSound" src="heal.mp3" preload="auto"></audio>
+  <audio id="runSound" src="run.mp3" preload="auto" loop></audio>
+  <audio id="walkSound" src="walk.mp3" preload="auto" loop></audio>
+  <audio id="swingSound" src="swing.mp3" preload="auto"></audio>
+  <audio id="batHitSound" src="hit.mp3" preload="auto"></audio>
+  <audio id="shotgunSound" src="shotgun.mp3" preload="auto"></audio>
+  <audio id="playerHurtSound" src="aw.mp3" preload="auto"></audio>
+  <audio id="rifleSound" src="rifle.mp3" preload="auto"></audio>
+  <audio id="sniperSound" src="sniper.mp3" preload="auto"></audio>
+  <audio id="hordeSound" src="horde.mp3" preload="auto"></audio>
+  <audio id="gameOverSound" src="no.mp3" preload="auto"></audio>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
